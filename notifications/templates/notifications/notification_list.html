@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Notifications - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Notifications Dashboard</h2>
+    <div class="d-flex gap-2">
+      <a href="{% url 'notifications:send' %}" class="btn btn-primary">Send Notification</a>
+      <a href="{% url 'notifications:send_bulk' %}" class="btn btn-outline-primary">Send Bulk</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-2"><div class="card"><div class="card-body"><small>Templates</small><div class="fs-4">{{ template_count }}</div></div></div></div>
+    <div class="col-md-2"><div class="card"><div class="card-body"><small>Active Templates</small><div class="fs-4">{{ active_template_count }}</div></div></div></div>
+    <div class="col-md-2"><div class="card"><div class="card-body"><small>Logs</small><div class="fs-4">{{ log_count }}</div></div></div></div>
+    <div class="col-md-2"><div class="card"><div class="card-body"><small>Pending</small><div class="fs-4">{{ pending_count }}</div></div></div></div>
+    <div class="col-md-2"><div class="card"><div class="card-body"><small>Failed</small><div class="fs-4">{{ failed_count }}</div></div></div></div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-5">
+      <div class="list-group">
+{% if can_manage_notification_templates %}
+        <a class="list-group-item list-group-item-action" href="{% url 'notifications:template_list' %}">Manage Templates</a>
+{% endif %}
+        <a class="list-group-item list-group-item-action" href="{% url 'notifications:log_list' %}">View Notification Logs</a>
+        <a class="list-group-item list-group-item-action" href="{% url 'notifications:send' %}">Send Custom Notification</a>
+        <a class="list-group-item list-group-item-action" href="{% url 'notifications:send_bulk' %}">Send Bulk Notification</a>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-header">Recent Notifications</div>
+        <div class="card-body">
+          <table class="table table-sm">
+            <thead><tr><th>Student</th><th>Subject</th><th>Status</th><th>When</th></tr></thead>
+            <tbody>
+              {% for log in recent_logs %}
+              <tr>
+                <td>{{ log.student.roll_no }}</td>
+                <td><a href="{% url 'notifications:log_detail' log.pk %}">{{ log.subject|truncatechars:40 }}</a></td>
+                <td>{{ log.get_status_display }}</td>
+                <td>{{ log.created_at }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-center text-muted">No notifications yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

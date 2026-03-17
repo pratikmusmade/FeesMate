@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Student Summary - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Student Summary Report</h2>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <form method="get" class="row g-2">
+        <div class="col-md-3"><input type="text" name="search" value="{{ current_search }}" class="form-control" placeholder="Search student"></div>
+        <div class="col-md-3"><input type="text" name="academic_year" value="{{ current_academic_year }}" class="form-control" placeholder="Academic year"></div>
+        <div class="col-md-3"><input type="text" name="semester" value="{{ current_semester }}" class="form-control" placeholder="Semester"></div>
+        <div class="col-md-3">
+          <select name="student_status" class="form-control">
+            <option value="">All status</option>
+            {% for value, label in student_status_choices %}
+            <option value="{{ value }}" {% if current_student_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="alert alert-info">Students in result: <strong>{{ student_count }}</strong></div>
+
+  <div class="card">
+    <div class="card-body">
+      <table class="table table-hover">
+        <thead><tr><th>Student</th><th>Enrollments</th><th>Invoices</th><th>Payments</th><th>Total Billed</th><th>Total Paid</th><th>Outstanding</th></tr></thead>
+        <tbody>
+          {% for row in student_rows %}
+          <tr>
+            <td>{{ row.student.roll_no }} - {{ row.student.full_name }}</td>
+            <td>{{ row.enrollment_count }}</td>
+            <td>{{ row.invoice_count }}</td>
+            <td>{{ row.payment_count }}</td>
+            <td>{{ row.total_billed }}</td>
+            <td>{{ row.total_paid }}</td>
+            <td>{{ row.total_outstanding }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No students found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

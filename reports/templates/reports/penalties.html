@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Penalty Report - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Penalty Report</h2>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6"><div class="card"><div class="card-body"><small>Total Penalty Amount</small><div class="fs-4">{{ total_penalty_amount }}</div></div></div></div>
+    <div class="col-md-6"><div class="card"><div class="card-body"><small>Penalty Count</small><div class="fs-4">{{ penalty_count }}</div></div></div></div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header">Penalty Total by Invoice</div>
+    <div class="card-body">
+      <table class="table table-sm">
+        <thead><tr><th>Invoice</th><th>Count</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for row in by_invoice %}
+          <tr><td>{{ row.invoice__invoice_no }}</td><td>{{ row.count }}</td><td>{{ row.total }}</td></tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-center text-muted">No penalty data found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <table class="table table-hover">
+        <thead><tr><th>Invoice</th><th>Student</th><th>Description</th><th>Amount</th><th>Created At</th></tr></thead>
+        <tbody>
+          {% for penalty in penalties %}
+          <tr>
+            <td>{{ penalty.invoice.invoice_no }}</td>
+            <td>{{ penalty.invoice.student.roll_no }}</td>
+            <td>{{ penalty.description }}</td>
+            <td>{{ penalty.amount }}</td>
+            <td>{{ penalty.created_at }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No penalties found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

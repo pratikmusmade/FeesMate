@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Monthly Report - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Monthly Report</h2>
+
+  <div class="card">
+    <div class="card-body">
+      <table class="table table-hover">
+        <thead><tr><th>Month</th><th>Billed</th><th>Collected</th><th>Outstanding</th><th>Invoices</th><th>Payments</th></tr></thead>
+        <tbody>
+          {% for row in monthly_rows %}
+          <tr>
+            <td>{{ row.month|date:"M Y" }}</td>
+            <td>{{ row.billed }}</td>
+            <td>{{ row.collected }}</td>
+            <td>{{ row.outstanding }}</td>
+            <td>{{ row.invoice_count }}</td>
+            <td>{{ row.payment_count }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No monthly data found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

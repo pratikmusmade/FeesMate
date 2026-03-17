@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Collections Report - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Collections Report</h2>
+    <a href="{% url 'reports:collections_export' %}?search={{ current_search }}&academic_year={{ current_academic_year }}&semester={{ current_semester }}&mode={{ current_mode }}" class="btn btn-outline-primary">Export CSV</a>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <form method="get" class="row g-2">
+        <div class="col-md-4"><input type="text" name="search" value="{{ current_search }}" class="form-control" placeholder="Search payment"></div>
+        <div class="col-md-3"><input type="text" name="academic_year" value="{{ current_academic_year }}" class="form-control" placeholder="Academic year"></div>
+        <div class="col-md-3"><input type="text" name="semester" value="{{ current_semester }}" class="form-control" placeholder="Semester"></div>
+        <div class="col-md-2">
+          <select name="mode" class="form-control">
+            <option value="">All modes</option>
+            {% for value, label in mode_choices %}
+            <option value="{{ value }}" {% if current_mode == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6"><div class="card"><div class="card-body"><small>Total Collected</small><div class="fs-4">{{ total_collected }}</div></div></div></div>
+    <div class="col-md-6"><div class="card"><div class="card-body"><small>Payment Count</small><div class="fs-4">{{ payment_count }}</div></div></div></div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header">Collections by Mode</div>
+    <div class="card-body">
+      <table class="table table-sm">
+        <thead><tr><th>Mode</th><th>Count</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for row in by_mode %}
+          <tr><td>{{ row.mode }}</td><td>{{ row.count }}</td><td>{{ row.total }}</td></tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-center text-muted">No payment data found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Payment Records</div>
+    <div class="card-body">
+      <table class="table table-hover">
+        <thead><tr><th>Receipt</th><th>Invoice</th><th>Student</th><th>Course</th><th>Amount</th><th>Mode</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for payment in payments %}
+          <tr>
+            <td>{{ payment.receipt_no }}</td>
+            <td>{{ payment.invoice.invoice_no }}</td>
+            <td>{{ payment.student.roll_no }} - {{ payment.student.full_name }}</td>
+            <td>{{ payment.invoice.enrollment.course.name }}</td>
+            <td>{{ payment.amount_paid }}</td>
+            <td>{{ payment.get_mode_display }}</td>
+            <td>{{ payment.paid_at }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No payments found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

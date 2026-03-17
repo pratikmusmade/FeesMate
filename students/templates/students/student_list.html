@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Students - FeeMate{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Students</h2>
+            <p class="text-muted mb-0">Manage student records and profiles.</p>
+        </div>
+        {% if can_manage_students %}
+        <a href="{% url 'students:student_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Student
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="{{ search_form.search_query.id_for_label }}" class="form-label">Search</label>
+                    {{ search_form.search_query }}
+                </div>
+                <div class="col-md-3">
+                    <label for="{{ search_form.status.id_for_label }}" class="form-label">Status</label>
+                    {{ search_form.status }}
+                </div>
+                <div class="col-md-2">
+                    <label for="{{ search_form.grade.id_for_label }}" class="form-label">Grade</label>
+                    {{ search_form.grade }}
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-outline-primary">Apply Filters</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Roll No.</th>
+                            <th>Full Name</th>
+                            <th>Grade</th>
+                            <th>Semester</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.roll_no }}</td>
+                            <td>{{ student.full_name }}</td>
+                            <td>{{ student.grade|default:"-" }}</td>
+                            <td>{{ student.semester|default:"-" }}</td>
+                            <td>
+                                {% if student.status == "ACTIVE" %}
+                                    <span class="badge bg-success">{{ student.get_status_display }}</span>
+                                {% elif student.status == "INACTIVE" %}
+                                    <span class="badge bg-secondary">{{ student.get_status_display }}</span>
+                                {% elif student.status == "GRADUATED" %}
+                                    <span class="badge bg-info text-dark">{{ student.get_status_display }}</span>
+                                {% elif student.status == "TRANSFERRED" %}
+                                    <span class="badge bg-warning text-dark">{{ student.get_status_display }}</span>
+                                {% else %}
+                                    <span class="badge bg-danger">{{ student.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{% url 'students:detail' student.pk %}" class="btn btn-outline-info">View</a>
+                                    {% if can_manage_students %}
+                                    <a href="{% url 'students:student_edit' student.pk %}" class="btn btn-outline-primary">Edit</a>
+                                    <a href="{% url 'students:student_delete' student.pk %}" class="btn btn-outline-danger">Delete</a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No students found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if is_paginated %}
+            <nav aria-label="Students pagination" class="mt-3">
+                <ul class="pagination justify-content-center mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&search_query={{ request.GET.search_query }}&status={{ request.GET.status }}&grade={{ request.GET.grade }}">Previous</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                    {% endif %}
+
+                    <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&search_query={{ request.GET.search_query }}&status={{ request.GET.status }}&grade={{ request.GET.grade }}">Next</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

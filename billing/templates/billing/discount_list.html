@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Discounts - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Discounts</h2>
+    <div class="d-flex gap-2">
+      <a href="{% url 'billing:discount_apply' %}" class="btn btn-outline-success">Apply Discount</a>
+      <a href="{% url 'billing:discount_create' %}" class="btn btn-primary">Create Discount</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <form method="get" class="row g-2 mb-3">
+        <div class="col-md-5"><input type="text" name="q" value="{{ current_q }}" class="form-control" placeholder="Search discounts"></div>
+        <div class="col-md-3">
+          <select name="discount_type" class="form-control">
+            <option value="">All types</option>
+            {% for value, label in discount_type_choices %}
+            <option value="{{ value }}" {% if current_discount_type == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select name="is_active" class="form-control">
+            <option value="">All status</option>
+            <option value="true" {% if current_is_active == "true" %}selected{% endif %}>Active</option>
+            <option value="false" {% if current_is_active == "false" %}selected{% endif %}>Inactive</option>
+          </select>
+        </div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filter</button></div>
+      </form>
+
+      <table class="table table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Value</th>
+            <th>Active</th>
+            <th>Valid Range</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for discount in discounts %}
+          <tr>
+            <td>{{ discount.name }}</td>
+            <td>{{ discount.get_discount_type_display }}</td>
+            <td>{{ discount.value }}</td>
+            <td>{% if discount.is_active %}Yes{% else %}No{% endif %}</td>
+            <td>{{ discount.valid_from }}{% if discount.valid_until %} to {{ discount.valid_until }}{% endif %}</td>
+            <td class="d-flex gap-1 flex-wrap">
+              <a href="{% url 'billing:discount_detail' discount.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+              <a href="{% url 'billing:discount_edit' discount.pk %}" class="btn btn-sm btn-outline-warning">Edit</a>
+              <a href="{% url 'billing:discount_delete' discount.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No discounts found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

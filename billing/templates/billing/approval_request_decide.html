@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{% if decision == "approve" %}Approve{% else %}Reject{% endif %} Approval Request - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h2 class="mb-3">{% if decision == "approve" %}Approve{% else %}Reject{% endif %} Approval Request</h2>
+      <div class="card mb-3">
+        <div class="card-body">
+          <p><strong>Invoice:</strong> {{ approval_request.invoice.invoice_no }}</p>
+          <p><strong>Student:</strong> {{ approval_request.student.full_name }}</p>
+          <p><strong>Requested amount:</strong> {{ approval_request.requested_amount }}</p>
+          <p><strong>Reason:</strong> {{ approval_request.reason }}</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            {% if decision == "approve" %}
+            <div class="mb-3">
+              <label class="form-label">{{ form.approved_amount.label }}</label>
+              {{ form.approved_amount }}
+              {% for error in form.approved_amount.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            {% endif %}
+            <div class="mb-3">
+              <label class="form-label">{{ form.comment.label }}</label>
+              {{ form.comment }}
+              {% for error in form.comment.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn {% if decision == 'approve' %}btn-success{% else %}btn-danger{% endif %}">
+                {% if decision == "approve" %}Approve{% else %}Reject{% endif %}
+              </button>
+              <a href="{% url 'billing:approval_request_detail' approval_request.pk %}" class="btn btn-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

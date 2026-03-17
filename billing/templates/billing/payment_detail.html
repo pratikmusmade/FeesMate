@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Payment {{ payment.receipt_no }} - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Payment {{ payment.receipt_no }}</h2>
+    <div class="d-flex gap-2">
+{% if can_access_billing %}
+      <a href="{% url 'billing:payment_edit' payment.pk %}" class="btn btn-warning">Edit</a>
+      <a href="{% url 'billing:payment_delete' payment.pk %}" class="btn btn-danger">Delete</a>
+{% endif %}
+      <a href="{% url 'billing:payment_list' %}" class="btn btn-secondary">Back</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <p><strong>Invoice:</strong> <a href="{% url 'billing:invoice_detail' payment.invoice.pk %}">{{ payment.invoice.invoice_no }}</a></p>
+      <p><strong>Student:</strong> {{ payment.student.full_name }} ({{ payment.student.roll_no }})</p>
+      <p><strong>Amount:</strong> {{ payment.invoice.currency }} {{ payment.amount_paid }}</p>
+      <p><strong>Mode:</strong> {{ payment.get_mode_display }}</p>
+      <p><strong>Status:</strong> {{ payment.get_status_display }}</p>
+      <p><strong>Reference:</strong> {{ payment.reference_no|default:"-" }}</p>
+      <p><strong>Paid at:</strong> {{ payment.paid_at }}</p>
+      <p><strong>Collected by:</strong> {{ payment.collected_by|default:"-" }}</p>
+      <p><strong>Approval request:</strong>
+        {% if payment.approval_request %}
+          <a href="{% url 'billing:approval_request_detail' payment.approval_request.pk %}">{{ payment.approval_request.id }}</a>
+        {% else %}-{% endif %}
+      </p>
+      <p><strong>Notes:</strong> {{ payment.notes|default:"-" }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

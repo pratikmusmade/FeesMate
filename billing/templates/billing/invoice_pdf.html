@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Invoice PDF - {{ invoice.invoice_no }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+          <h2 class="mb-1">Invoice</h2>
+          <p class="mb-0"><strong>Invoice No:</strong> {{ invoice.invoice_no }}</p>
+          <p class="mb-0"><strong>Invoice Date:</strong> {{ invoice.invoice_date }}</p>
+          <p class="mb-0"><strong>Due Date:</strong> {{ invoice.due_date }}</p>
+        </div>
+        <div class="text-end">
+          <p class="mb-0"><strong>Status:</strong> {{ invoice.get_status_display }}</p>
+          <p class="mb-0"><strong>Currency:</strong> {{ invoice.currency }}</p>
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="mb-4">
+        <h5>Student Details</h5>
+        <p class="mb-0"><strong>Name:</strong> {{ invoice.student.full_name }}</p>
+        <p class="mb-0"><strong>Roll No:</strong> {{ invoice.student.roll_no }}</p>
+        <p class="mb-0"><strong>Course:</strong> {{ invoice.enrollment.course.name }}</p>
+      </div>
+
+      <div class="mb-4">
+        <h5>Invoice Lines</h5>
+        <table class="table table-bordered">
+          <thead class="table-light">
+            <tr>
+              <th>Description</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Qty</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for line in lines %}
+            <tr>
+              <td>{{ line.description }}</td>
+              <td>{{ line.get_line_type_display }}</td>
+              <td>{{ invoice.currency }} {{ line.amount }}</td>
+              <td>{{ line.quantity }}</td>
+              <td>{{ invoice.currency }} {{ line.line_total }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center text-muted">No invoice lines found.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <h5>Notes</h5>
+          <p>{{ invoice.notes|default:"-" }}</p>
+        </div>
+        <div class="col-md-6">
+          <table class="table">
+            <tr>
+              <th>Total Amount</th>
+              <td class="text-end">{{ invoice.currency }} {{ invoice.total_amount }}</td>
+            </tr>
+            <tr>
+              <th>Paid Amount</th>
+              <td class="text-end">{{ invoice.currency }} {{ invoice.paid_amount }}</td>
+            </tr>
+            <tr>
+              <th>Outstanding Amount</th>
+              <td class="text-end"><strong>{{ invoice.currency }} {{ invoice.outstanding_amount }}</strong></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button onclick="window.print()" class="btn btn-primary">Print</button>
+        <a href="{% url 'billing:invoice_detail' invoice.pk %}" class="btn btn-secondary">Back</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

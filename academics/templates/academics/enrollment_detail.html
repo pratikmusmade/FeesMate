@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Enrollment Detail - FeeMate{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Enrollment Detail</h2>
+            <p class="text-muted mb-0">{{ enrollment.student.full_name }} • {{ enrollment.course.course_code }}</p>
+        </div>
+        <div class="btn-group">
+            {% if can_manage_academics %}
+            <a href="{% url 'academics:enrollment_edit' enrollment.pk %}" class="btn btn-primary">Edit</a>
+            <a href="{% url 'academics:enrollment_delete' enrollment.pk %}" class="btn btn-outline-danger">Delete</a>
+            {% endif %}
+            <a href="{% url 'academics:enrollment_list' %}" class="btn btn-outline-secondary">Back</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row g-4">
+                <div class="col-md-6"><strong>Student:</strong> {{ enrollment.student.roll_no }} - {{ enrollment.student.full_name }}</div>
+                <div class="col-md-6"><strong>Course:</strong> {{ enrollment.course.course_code }} - {{ enrollment.course.name }}</div>
+                <div class="col-md-6"><strong>Enrolled On:</strong> {{ enrollment.enrolled_on }}</div>
+                <div class="col-md-6"><strong>Semester:</strong> {{ enrollment.semester }}</div>
+                <div class="col-md-6"><strong>Status:</strong> {{ enrollment.get_status_display }}</div>
+                <div class="col-md-6"><strong>Enrollment Fee:</strong> {% if enrollment.enrollment_fee %}{{ enrollment.enrollment_fee }}{% else %}-{% endif %}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

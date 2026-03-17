@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ invoice.invoice_no }} - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Invoice {{ invoice.invoice_no }}</h2>
+    <div class="d-flex gap-2 flex-wrap">
+{% if can_manage_billing %}
+      <a href="{% url 'billing:invoice_edit' invoice.pk %}" class="btn btn-warning">Edit</a>
+      <a href="{% url 'billing:invoice_apply_discount' invoice.pk %}" class="btn btn-outline-success">Apply Discount</a>
+{% endif %}
+{% if can_access_approvals %}
+      <a href="{% url 'billing:invoice_approve' invoice.pk %}" class="btn btn-success">Issue</a>
+{% endif %}
+{% if can_access_billing %}
+      <a href="{% url 'billing:approval_request_create' %}" class="btn btn-outline-secondary">Create Approval Request</a>
+      <a href="{% url 'billing:payment_create' %}" class="btn btn-primary">Record Payment</a>
+{% endif %}
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="card"><div class="card-body">
+        <p><strong>Student:</strong> {{ invoice.student.full_name }} ({{ invoice.student.roll_no }})</p>
+        <p><strong>Course:</strong> {{ invoice.enrollment.course.name }}</p>
+        <p><strong>Status:</strong> {{ invoice.get_status_display }}</p>
+        <p><strong>Total:</strong> {{ invoice.currency }} {{ invoice.total_amount }}</p>
+        <p><strong>Paid:</strong> {{ invoice.currency }} {{ invoice.paid_amount }}</p>
+        <p><strong>Outstanding:</strong> {{ invoice.currency }} {{ invoice.outstanding_amount }}</p>
+      </div></div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card mb-3">
+        <div class="card-header">Invoice Lines</div>
+        <div class="card-body">
+          <table class="table table-sm">
+            <thead><tr><th>Description</th><th>Type</th><th>Amount</th><th>Qty</th><th>Total</th></tr></thead>
+            <tbody>
+              {% for line in lines %}
+              <tr>
+                <td>{{ line.description }}</td>
+                <td>{{ line.get_line_type_display }}</td>
+                <td>{{ invoice.currency }} {{ line.amount }}</td>
+                <td>{{ line.quantity }}</td>
+                <td>{{ invoice.currency }} {{ line.line_total }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-muted text-center">No lines found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header">Payments</div>
+        <div class="card-body">
+          <table class="table table-sm">
+            <thead><tr><th>Receipt</th><th>Amount</th><th>Mode</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for payment in payments %}
+              <tr>
+                <td><a href="{% url 'billing:payment_detail' payment.pk %}">{{ payment.receipt_no }}</a></td>
+                <td>{{ invoice.currency }} {{ payment.amount_paid }}</td>
+                <td>{{ payment.get_mode_display }}</td>
+                <td>{{ payment.paid_at }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-muted text-center">No payments recorded.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header">Applied Discounts</div>
+        <div class="card-body">
+          <table class="table table-sm">
+            <thead><tr><th>Discount</th><th>Amount</th><th>Status</th><th>Applied At</th></tr></thead>
+            <tbody>
+              {% for item in applied_discounts %}
+              <tr>
+                <td>{{ item.discount.name }}</td>
+                <td>{{ invoice.currency }} {{ item.applied_amount }}</td>
+                <td>{{ item.get_status_display }}</td>
+                <td>{{ item.applied_at }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-muted text-center">No discounts applied.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">Approval Requests</div>
+        <div class="card-body">
+          <table class="table table-sm">
+            <thead><tr><th>Requested</th><th>Approved</th><th>Status</th><th>Valid Until</th></tr></thead>
+            <tbody>
+              {% for req in approval_requests %}
+              <tr>
+                <td><a href="{% url 'billing:approval_request_detail' req.pk %}">{{ req.requested_amount }}</a></td>
+                <td>{{ req.approved_amount }}</td>
+                <td>{{ req.get_status_display }}</td>
+                <td>{{ req.valid_until }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-muted text-center">No approval requests.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

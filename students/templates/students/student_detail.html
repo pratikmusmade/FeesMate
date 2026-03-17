@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.full_name }} - FeeMate{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">{{ student.full_name }}</h2>
+            <p class="text-muted mb-0">Roll No: {{ student.roll_no }}</p>
+        </div>
+        <div class="btn-group">
+            {% if can_manage_students %}
+            <a href="{% url 'students:student_edit' student.pk %}" class="btn btn-primary">Edit</a>
+            <a href="{% url 'students:student_delete' student.pk %}" class="btn btn-outline-danger">Delete</a>
+            {% endif %}
+            <a href="{% url 'students:student_list' %}" class="btn btn-outline-secondary">Back</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row g-4">
+                <div class="col-md-6"><strong>Grade:</strong> {{ student.grade|default:"-" }}</div>
+                <div class="col-md-6"><strong>Semester:</strong> {{ student.semester|default:"-" }}</div>
+                <div class="col-md-6"><strong>Section:</strong> {{ student.section|default:"-" }}</div>
+                <div class="col-md-6"><strong>Status:</strong> {{ student.get_status_display }}</div>
+                <div class="col-md-6"><strong>Email:</strong> {{ student.email|default:"-" }}</div>
+                <div class="col-md-6"><strong>Phone:</strong> {{ student.phone|default:"-" }}</div>
+                <div class="col-md-6"><strong>Date of Birth:</strong> {{ student.date_of_birth|default:"-" }}</div>
+                <div class="col-md-6"><strong>Gender:</strong> {{ student.get_gender_display|default:"-" }}</div>
+                <div class="col-md-6"><strong>Admission Date:</strong> {{ student.admission_date|default:"-" }}</div>
+                <div class="col-md-6"><strong>Emergency Contact:</strong> {{ student.emergency_contact|default:"-" }}</div>
+                <div class="col-12"><strong>Address:</strong> {{ student.address|default:"-" }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

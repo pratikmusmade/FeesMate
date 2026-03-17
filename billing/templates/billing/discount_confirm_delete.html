@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Delete Discount - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card border-danger">
+        <div class="card-body">
+          <h3>Delete Discount</h3>
+          <p>Are you sure you want to delete <strong>{{ object.name }}</strong>?</p>
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Delete</button>
+            <a href="{% url 'billing:discount_detail' object.pk %}" class="btn btn-secondary">Cancel</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

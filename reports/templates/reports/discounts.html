@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Discount Report - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Discount Report</h2>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6"><div class="card"><div class="card-body"><small>Total Discount Amount</small><div class="fs-4">{{ total_discount_amount }}</div></div></div></div>
+    <div class="col-md-6"><div class="card"><div class="card-body"><small>Discount Applications</small><div class="fs-4">{{ application_count }}</div></div></div></div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header">By Discount</div>
+    <div class="card-body">
+      <table class="table table-sm">
+        <thead><tr><th>Discount</th><th>Count</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for row in by_discount %}
+          <tr><td>{{ row.discount__name }}</td><td>{{ row.count }}</td><td>{{ row.total }}</td></tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-center text-muted">No discount data found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <table class="table table-hover">
+        <thead><tr><th>Invoice</th><th>Student</th><th>Discount</th><th>Amount</th><th>Status</th><th>Applied At</th></tr></thead>
+        <tbody>
+          {% for item in applications %}
+          <tr>
+            <td>{{ item.invoice.invoice_no }}</td>
+            <td>{{ item.invoice.student.roll_no }}</td>
+            <td>{{ item.discount.name }}</td>
+            <td>{{ item.applied_amount }}</td>
+            <td>{{ item.get_status_display }}</td>
+            <td>{{ item.applied_at }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No discount applications found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

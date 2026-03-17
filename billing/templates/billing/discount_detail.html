@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Discount {{ discount.name }} - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>{{ discount.name }}</h2>
+    <div class="d-flex gap-2">
+      <a href="{% url 'billing:discount_edit' discount.pk %}" class="btn btn-warning">Edit</a>
+      <a href="{% url 'billing:discount_delete' discount.pk %}" class="btn btn-danger">Delete</a>
+      <a href="{% url 'billing:discount_list' %}" class="btn btn-secondary">Back</a>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <p><strong>Type:</strong> {{ discount.get_discount_type_display }}</p>
+      <p><strong>Value:</strong> {{ discount.value }}</p>
+      <p><strong>Requires approval:</strong> {% if discount.requires_approval %}Yes{% else %}No{% endif %}</p>
+      <p><strong>Active:</strong> {% if discount.is_active %}Yes{% else %}No{% endif %}</p>
+      <p><strong>Valid from:</strong> {{ discount.valid_from }}</p>
+      <p><strong>Valid until:</strong> {{ discount.valid_until|default:"-" }}</p>
+      <p><strong>Description:</strong> {{ discount.description|default:"-" }}</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Applications</div>
+    <div class="card-body">
+      <table class="table table-sm">
+        <thead><tr><th>Invoice</th><th>Student</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for app in applications %}
+          <tr>
+            <td><a href="{% url 'billing:invoice_detail' app.invoice.pk %}">{{ app.invoice.invoice_no }}</a></td>
+            <td>{{ app.invoice.student.full_name }}</td>
+            <td>{{ app.invoice.currency }} {{ app.applied_amount }}</td>
+            <td>{{ app.get_status_display }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted">No applications yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

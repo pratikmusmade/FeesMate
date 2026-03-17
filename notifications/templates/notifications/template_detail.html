@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Template Detail - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>{{ template.name }}</h2>
+    <div class="d-flex gap-2">
+{% if can_manage_notification_templates %}
+      <a href="{% url 'notifications:template_edit' template.pk %}" class="btn btn-warning">Edit</a>
+{% endif %}
+      <a href="{% url 'notifications:template_list' %}" class="btn btn-secondary">Back</a>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <p><strong>Event:</strong> {{ template.get_event_type_display }}</p>
+      <p><strong>Channel:</strong> {{ template.get_channel_display }}</p>
+      <p><strong>Template code:</strong> {{ template.template_code }}</p>
+      <p><strong>Active:</strong> {% if template.is_active %}Yes{% else %}No{% endif %}</p>
+      <p><strong>Send immediately:</strong> {% if template.send_immediately %}Yes{% else %}No{% endif %}</p>
+      <hr>
+      <p><strong>Subject template:</strong></p>
+      <pre class="bg-light p-3">{{ template.subject_template }}</pre>
+      <p><strong>Body template:</strong></p>
+      <pre class="bg-light p-3">{{ template.body_template }}</pre>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header">Sample Render</div>
+    <div class="card-body">
+      <p><strong>Sample subject:</strong></p>
+      <pre class="bg-light p-3">{{ sample_subject }}</pre>
+      <p><strong>Sample body:</strong></p>
+      <pre class="bg-light p-3">{{ sample_body }}</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Recent Logs</div>
+    <div class="card-body">
+      <table class="table table-sm">
+        <thead><tr><th>Student</th><th>Status</th><th>Created</th></tr></thead>
+        <tbody>
+          {% for log in recent_logs %}
+          <tr>
+            <td><a href="{% url 'notifications:log_detail' log.pk %}">{{ log.student.roll_no }}</a></td>
+            <td>{{ log.get_status_display }}</td>
+            <td>{{ log.created_at }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-center text-muted">No logs yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

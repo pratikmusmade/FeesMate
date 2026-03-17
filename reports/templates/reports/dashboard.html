@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Reports Dashboard - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-4">Reports Dashboard</h2>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card"><div class="card-body"><small>Total Students</small><div class="fs-4">{{ student_count }}</div></div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body"><small>Active Students</small><div class="fs-4">{{ active_student_count }}</div></div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body"><small>Total Invoices</small><div class="fs-4">{{ invoice_count }}</div></div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body"><small>Total Payments</small><div class="fs-4">{{ payment_count }}</div></div></div></div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card"><div class="card-body"><small>Total Billed</small><div class="fs-4">{{ total_billed }}</div></div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body"><small>Total Collected</small><div class="fs-4">{{ total_collected }}</div></div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body"><small>Total Outstanding</small><div class="fs-4">{{ total_outstanding }}</div></div></div></div>
+  </div>
+
+  <div class="alert alert-warning">Overdue invoices: <strong>{{ overdue_count }}</strong></div>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header">Recent Invoices</div>
+        <div class="card-body">
+          <table class="table table-sm">
+            <thead><tr><th>Invoice</th><th>Student</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for invoice in recent_invoices %}
+              <tr>
+                <td>{{ invoice.invoice_no }}</td>
+                <td>{{ invoice.student.roll_no }}</td>
+                <td>{{ invoice.total_amount }}</td>
+                <td>{{ invoice.get_status_display }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-center text-muted">No invoices found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header">Recent Payments</div>
+        <div class="card-body">
+          <table class="table table-sm">
+            <thead><tr><th>Receipt</th><th>Student</th><th>Amount</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for payment in recent_payments %}
+              <tr>
+                <td>{{ payment.receipt_no }}</td>
+                <td>{{ payment.student.roll_no }}</td>
+                <td>{{ payment.amount_paid }}</td>
+                <td>{{ payment.paid_at }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-center text-muted">No payments found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-3">
+    <div class="card-header">Monthly Collections</div>
+    <div class="card-body">
+      <table class="table table-sm">
+        <thead><tr><th>Month</th><th>Total Collected</th></tr></thead>
+        <tbody>
+          {% for row in monthly_collection %}
+          <tr>
+            <td>{{ row.month|date:"M Y" }}</td>
+            <td>{{ row.total }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="2" class="text-center text-muted">No collection data found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

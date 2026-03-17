@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Penalty Detail - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Penalty Detail</h2>
+    <div class="d-flex gap-2">
+      <a href="{% url 'billing:penalty_edit' penalty.pk %}" class="btn btn-warning">Edit</a>
+      <a href="{% url 'billing:penalty_delete' penalty.pk %}" class="btn btn-danger">Delete</a>
+      <a href="{% url 'billing:penalty_list' %}" class="btn btn-secondary">Back</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <p><strong>Invoice:</strong> <a href="{% url 'billing:invoice_detail' penalty.invoice.pk %}">{{ penalty.invoice.invoice_no }}</a></p>
+      <p><strong>Student:</strong> {{ penalty.invoice.student.full_name }}</p>
+      <p><strong>Description:</strong> {{ penalty.description }}</p>
+      <p><strong>Amount:</strong> {{ penalty.invoice.currency }} {{ penalty.amount }}</p>
+      <p><strong>Quantity:</strong> {{ penalty.quantity }}</p>
+      <p><strong>Created by:</strong> {{ penalty.created_by|default:"-" }}</p>
+      <p><strong>Created at:</strong> {{ penalty.created_at }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

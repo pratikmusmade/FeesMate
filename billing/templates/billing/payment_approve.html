@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Approve Payment - FeeMate{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h2 class="mb-3">Approve Payment</h2>
+
+      <div class="card mb-3">
+        <div class="card-body">
+          <p><strong>Receipt No:</strong> {{ payment.receipt_no }}</p>
+          <p><strong>Invoice No:</strong> {{ payment.invoice.invoice_no }}</p>
+          <p><strong>Student:</strong> {{ payment.student.full_name }} ({{ payment.student.roll_no }})</p>
+          <p><strong>Amount:</strong> {{ payment.invoice.currency }} {{ payment.amount_paid }}</p>
+          <p><strong>Mode:</strong> {{ payment.get_mode_display }}</p>
+          <p><strong>Status:</strong> {{ payment.get_status_display }}</p>
+          <p><strong>Paid At:</strong> {{ payment.paid_at }}</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <p class="mb-3">
+            Are you sure you want to approve this payment?
+          </p>
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-success">Yes, Approve Payment</button>
+              <a href="{% url 'billing:payment_detail' payment.pk %}" class="btn btn-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

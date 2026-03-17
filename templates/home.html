@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - FeeMate{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    {% if user.is_authenticated %}
+        <div class="row">
+            <div class="col-12">
+                <h2>Welcome back, {{ user.get_full_name|default:user.username }}!</h2>
+                <p class="text-muted">FeeMate School Fee Management System</p>
+            </div>
+        </div>
+        
+        <!-- User Role Badge -->
+        <div class="row mb-4">
+            <div class="col-12">
+                {% for group in user_groups %}
+                    <span class="badge bg-primary me-2">{{ group.name }}</span>
+                {% empty %}
+                    <span class="badge bg-secondary">No Role Assigned</span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Dashboard Cards -->
+        <div class="row">
+            <!-- Students Card -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-people display-4 text-primary"></i>
+                        <h5 class="card-title mt-3">Students</h5>
+                        <p class="card-text">Manage student profiles and information</p>
+                        <a href="{% url 'students:student_list' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> View Students
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Academics Card -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-book display-4 text-success"></i>
+                        <h5 class="card-title mt-3">Academics</h5>
+                        <p class="card-text">Courses, programs and enrollments</p>
+                        <a href="{% url 'academics:course_list' %}" class="btn btn-success">
+                            <i class="bi bi-arrow-right"></i> View Academics
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Billing Card -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-receipt display-4 text-warning"></i>
+                        <h5 class="card-title mt-3">Billing</h5>
+                        <p class="card-text">Invoices, payments and fees</p>
+                        <a href="{% url 'billing:list' %}" class="btn btn-warning">
+                            <i class="bi bi-arrow-right"></i> View Billing
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reports Card -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-graph-up display-4 text-info"></i>
+                        <h5 class="card-title mt-3">Reports</h5>
+                        <p class="card-text">Financial summaries and analytics</p>
+                        <a href="{% url 'reports:dashboard' %}" class="btn btn-info">
+                            <i class="bi bi-arrow-right"></i> View Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Role-Specific Quick Actions -->
+        {% if is_cashier %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <h4>Cashier Quick Actions</h4>
+                <div class="card">
+                    <div class="card-body">
+                        <a href="{% url 'billing:payment_create' %}" class="btn btn-success me-2">
+                            <i class="bi bi-plus-circle"></i> Record Payment
+                        </a>
+                        <a href="{% url 'billing:invoice_list' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-search"></i> Search Invoices
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if is_accountant %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <h4>Accountant Quick Actions</h4>
+                <div class="card">
+                    <div class="card-body">
+                        <a href="{% url 'billing:invoice_create' %}" class="btn btn-primary me-2">
+                            <i class="bi bi-plus-circle"></i> Create Invoice
+                        </a>
+                        <a href="{% url 'billing:penalty_create' %}" class="btn btn-warning me-2">
+                            <i class="bi bi-exclamation-triangle"></i> Add Penalty
+                        </a>
+                        <a href="{% url 'reports:collections' %}" class="btn btn-outline-info">
+                            <i class="bi bi-graph-up"></i> Collection Report
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if is_principal %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <h4>Principal Quick Actions</h4>
+                <div class="card">
+                    <div class="card-body">
+                        <a href="#" class="btn btn-danger me-2">
+                            <i class="bi bi-check-circle"></i> Pending Approvals
+                        </a>
+                        <a href="{% url 'reports:financial_summary' %}" class="btn btn-outline-success">
+                            <i class="bi bi-currency-dollar"></i> Financial Summary
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+    {% else %}
+        <!-- Not authenticated view -->
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="text-center">
+                    <h1 class="display-4">Welcome to FeeMate</h1>
+                    <p class="lead">School Fee Management System</p>
+                    <p class="text-muted">Please log in to access the system.</p>
+                    <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card:hover {
+        transform: translateY(-2px);
+        transition: transform 0.2s ease-in-out;
+    }
+    
+    .display-4 {
+        font-size: 3rem;
+    }
+</style>
+{% endblock %}

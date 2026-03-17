@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Issue Invoice - FeeMate{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h2 class="mb-3">Issue Invoice</h2>
+
+      <div class="card mb-3">
+        <div class="card-body">
+          <p><strong>Invoice No:</strong> {{ invoice.invoice_no }}</p>
+          <p><strong>Student:</strong> {{ invoice.student.full_name }} ({{ invoice.student.roll_no }})</p>
+          <p><strong>Course:</strong> {{ invoice.enrollment.course.name }}</p>
+          <p><strong>Status:</strong> {{ invoice.get_status_display }}</p>
+          <p><strong>Total Amount:</strong> {{ invoice.currency }} {{ invoice.total_amount }}</p>
+          <p><strong>Outstanding Amount:</strong> {{ invoice.currency }} {{ invoice.outstanding_amount }}</p>
+          <p><strong>Invoice Date:</strong> {{ invoice.invoice_date }}</p>
+          <p><strong>Due Date:</strong> {{ invoice.due_date }}</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <p class="mb-3">
+            Are you sure you want to issue this invoice?
+          </p>
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-success">Yes, Issue Invoice</button>
+              <a href="{% url 'billing:invoice_detail' invoice.pk %}" class="btn btn-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

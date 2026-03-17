@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Notification Log Detail - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Notification Log</h2>
+    <a href="{% url 'notifications:log_list' %}" class="btn btn-secondary">Back</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <p><strong>Student:</strong> {{ log.student.full_name }} ({{ log.student.roll_no }})</p>
+      <p><strong>Channel:</strong> {{ log.get_channel_display }}</p>
+      <p><strong>Status:</strong> {{ log.get_status_display }}</p>
+      <p><strong>Recipient email:</strong> {{ log.recipient_email|default:"-" }}</p>
+      <p><strong>Subject:</strong> {{ log.subject }}</p>
+      <p><strong>Scheduled for:</strong> {{ log.scheduled_for }}</p>
+      <p><strong>Sent at:</strong> {{ log.sent_at|default:"-" }}</p>
+      <p><strong>Provider message ID:</strong> {{ log.provider_message_id|default:"-" }}</p>
+      <p><strong>Failure reason:</strong> {{ log.failure_reason|default:"-" }}</p>
+      <p><strong>Template:</strong>
+        {% if log.template %}
+          <a href="{% url 'notifications:template_detail' log.template.pk %}">{{ log.template.name }}</a>
+        {% else %}
+          Custom notification
+        {% endif %}
+      </p>
+      <hr>
+      <p><strong>Message body:</strong></p>
+      <pre class="bg-light p-3">{{ log.message_body }}</pre>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Delete Payment - FeeMate{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card border-danger">
+        <div class="card-body">
+          <h3 class="mb-3">Delete Payment</h3>
+          <p>Are you sure you want to delete payment <strong>{{ object.receipt_no }}</strong>?</p>
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Delete</button>
+            <a href="{% url 'billing:payment_detail' object.pk %}" class="btn btn-secondary">Cancel</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
