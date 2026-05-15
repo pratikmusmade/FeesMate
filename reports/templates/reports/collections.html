@@ -1,73 +1,220 @@
 {% extends "base.html" %}
 {% block title %}Collections Report - FeeMate{% endblock %}
+
 {% block content %}
-<div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Collections Report</h2>
-    <a href="{% url 'reports:collections_export' %}?search={{ current_search }}&academic_year={{ current_academic_year }}&semester={{ current_semester }}&mode={{ current_mode }}" class="btn btn-outline-primary">Export CSV</a>
+<div class="container py-4">
+
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4 gap-3">
+    <div>
+      <h2 class="mb-1 fw-semibold">Collections Report</h2>
+      <p class="text-muted mb-0">
+        Monitor fee collections, payment trends, and transaction history.
+      </p>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a href="{% url 'reports:collections_export' %}?search={{ current_search }}&academic_year={{ current_academic_year }}&semester={{ current_semester }}&mode={{ current_mode }}"
+         class="btn btn-primary shadow-sm">
+        <i class="bi bi-download me-1"></i> Export CSV
+      </a>
+    </div>
   </div>
 
-  <div class="card mb-3">
-    <div class="card-body">
-      <form method="get" class="row g-2">
-        <div class="col-md-4"><input type="text" name="search" value="{{ current_search }}" class="form-control" placeholder="Search payment"></div>
-        <div class="col-md-3"><input type="text" name="academic_year" value="{{ current_academic_year }}" class="form-control" placeholder="Academic year"></div>
-        <div class="col-md-3"><input type="text" name="semester" value="{{ current_semester }}" class="form-control" placeholder="Semester"></div>
-        <div class="col-md-2">
-          <select name="mode" class="form-control">
+  <!-- Filters -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 fw-semibold">Filters</h6>
+        <a href="/reports/collections/" class="btn btn-sm btn-light border">
+          Reset
+        </a>
+      </div>
+
+      <form method="get" class="row g-3">
+        <div class="col-lg-4 col-md-6">
+          <label class="form-label small text-muted fw-semibold">Search Payment</label>
+          <input type="text"
+                 name="search"
+                 value="{{ current_search }}"
+                 class="form-control"
+                 placeholder="Receipt no, invoice no, student name...">
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <label class="form-label small text-muted fw-semibold">Academic Year</label>
+          <input type="text"
+                 name="academic_year"
+                 value="{{ current_academic_year }}"
+                 class="form-control"
+                 placeholder="e.g. 2025-2026">
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <label class="form-label small text-muted fw-semibold">Semester</label>
+          <input type="text"
+                 name="semester"
+                 value="{{ current_semester }}"
+                 class="form-control"
+                 placeholder="e.g. Semester 1">
+        </div>
+
+        <div class="col-lg-2 col-md-6">
+          <label class="form-label small text-muted fw-semibold">Payment Mode</label>
+          <select name="mode" class="form-select">
             <option value="">All modes</option>
             {% for value, label in mode_choices %}
-            <option value="{{ value }}" {% if current_mode == value %}selected{% endif %}>{{ label }}</option>
+              <option value="{{ value }}" {% if current_mode == value %}selected{% endif %}>
+                {{ label }}
+              </option>
             {% endfor %}
           </select>
+        </div>
+
+        <div class="col-12 d-flex justify-content-end">
+          <button type="submit" class="btn btn-dark px-4">
+            Apply Filters
+          </button>
         </div>
       </form>
     </div>
   </div>
 
-  <div class="row g-3 mb-3">
-    <div class="col-md-6"><div class="card"><div class="card-body"><small>Total Collected</small><div class="fs-4">{{ total_collected }}</div></div></div></div>
-    <div class="col-md-6"><div class="card"><div class="card-body"><small>Payment Count</small><div class="fs-4">{{ payment_count }}</div></div></div></div>
-  </div>
+  <!-- Summary Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="text-muted small mb-2 fw-semibold text-uppercase">Total Collected</p>
+              <h3 class="mb-0 fw-bold">{{ total_collected }}</h3>
+            </div>
+            <div class="bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center"
+                 style="width: 48px; height: 48px;">
+              <i class="bi bi-cash-stack"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-  <div class="card mb-3">
-    <div class="card-header">Collections by Mode</div>
-    <div class="card-body">
-      <table class="table table-sm">
-        <thead><tr><th>Mode</th><th>Count</th><th>Total</th></tr></thead>
-        <tbody>
-          {% for row in by_mode %}
-          <tr><td>{{ row.mode }}</td><td>{{ row.count }}</td><td>{{ row.total }}</td></tr>
-          {% empty %}
-          <tr><td colspan="3" class="text-center text-muted">No payment data found.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="text-muted small mb-2 fw-semibold text-uppercase">Payment Count</p>
+              <h3 class="mb-0 fw-bold">{{ payment_count }}</h3>
+            </div>
+            <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center"
+                 style="width: 48px; height: 48px;">
+              <i class="bi bi-receipt"></i>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-header">Payment Records</div>
-    <div class="card-body">
-      <table class="table table-hover">
-        <thead><tr><th>Receipt</th><th>Invoice</th><th>Student</th><th>Course</th><th>Amount</th><th>Mode</th><th>Date</th></tr></thead>
-        <tbody>
-          {% for payment in payments %}
-          <tr>
-            <td>{{ payment.receipt_no }}</td>
-            <td>{{ payment.invoice.invoice_no }}</td>
-            <td>{{ payment.student.roll_no }} - {{ payment.student.full_name }}</td>
-            <td>{{ payment.invoice.enrollment.course.name }}</td>
-            <td>{{ payment.amount_paid }}</td>
-            <td>{{ payment.get_mode_display }}</td>
-            <td>{{ payment.paid_at }}</td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="7" class="text-center text-muted py-4">No payments found.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  <!-- Collections by Mode -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 pt-4 px-4">
+      <h5 class="mb-0 fw-semibold">Collections by Payment Mode</h5>
+      <small class="text-muted">Breakdown of payments by transaction type</small>
+    </div>
+    <div class="card-body px-4 pb-4">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="fw-semibold">Mode</th>
+              <th class="fw-semibold text-center">Count</th>
+              <th class="fw-semibold text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in by_mode %}
+            <tr>
+              <td>
+                <span class="badge rounded-pill text-bg-light border px-3 py-2">
+                  {{ row.mode }}
+                </span>
+              </td>
+              <td class="text-center">{{ row.count }}</td>
+              <td class="text-end fw-semibold">{{ row.total }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" class="text-center text-muted py-5">
+                No payment summary available for the selected filters.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
+
+  <!-- Payment Records -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+      <div>
+        <h5 class="mb-0 fw-semibold">Payment Records</h5>
+        <small class="text-muted">Detailed transaction history</small>
+      </div>
+      <span class="badge text-bg-light border">{{ payment_count }} records</span>
+    </div>
+
+    <div class="card-body px-4 pb-4">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Receipt</th>
+              <th>Invoice</th>
+              <th>Student</th>
+              <th>Course</th>
+              <th class="text-end">Amount</th>
+              <th>Mode</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for payment in payments %}
+            <tr>
+              <td class="fw-semibold">{{ payment.receipt_no }}</td>
+              <td>{{ payment.invoice.invoice_no }}</td>
+              <td>
+                <div class="fw-semibold">{{ payment.student.full_name }}</div>
+                <small class="text-muted">{{ payment.student.roll_no }}</small>
+              </td>
+              <td>{{ payment.invoice.enrollment.course.name }}</td>
+              <td class="text-end fw-semibold">{{ payment.amount_paid }}</td>
+              <td>
+                <span class="badge rounded-pill text-bg-light border px-3 py-2">
+                  {{ payment.get_mode_display }}
+                </span>
+              </td>
+              <td>
+                <div>{{ payment.paid_at|date:"d M Y" }}</div>
+                <small class="text-muted">{{ payment.paid_at|time:"h:i A" }}</small>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" class="text-center py-5">
+                <div class="mb-2 fw-semibold">No payments found</div>
+                <div class="text-muted">Try adjusting your filters or search criteria.</div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
 </div>
 {% endblock %}

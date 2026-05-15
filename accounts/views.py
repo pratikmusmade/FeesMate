@@ -1,13 +1,23 @@
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import Group
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, TemplateView, UpdateView
 
-from home.mixins import AdminRequiredMixin
+from home.mixins import (
+    AdminRequiredMixin,
+    ROLE_ACCOUNTANT,
+    ROLE_ADMIN,
+    ROLE_CASHIER,
+    ROLE_PRINCIPAL,
+    ROLE_STUDENT,
+)
 from .forms import CustomUserCreationForm, GroupForm, ProfileUpdateForm, UserUpdateForm
+
+User = get_user_model()
 
 
 class ProfileView(LoginRequiredMixin, TemplateView):
@@ -29,7 +39,7 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
     template_name = "accounts/profile_form.html"
     success_url = reverse_lazy("accounts:profile")
 
-    def get_object(self):
+    def get_object(self, queryset=None):
         return self.request.user
 
     def form_valid(self, form):
@@ -123,16 +133,23 @@ class GroupUpdateView(AdminRequiredMixin, UpdateView):
 
 @login_required
 def dashboard_redirect(request):
-    """Redirect to appropriate dashboard based on user group."""
+    """Redirect to appropriate dashboard/module based on user role."""
 
     user = request.user
 
-    if user.is_superuser or user.groups.filter(name="ADMIN").exists():
-        return redirect("accounts:user_list")
-    if user.groups.filter(name="PRINCIPAL").exists():
-        return redirect("billing:approval_request_list")
-    if user.groups.filter(name="ACCOUNTANT").exists():
-        return redirect("billing:invoice_list")
-    if user.groups.filter(name="CASHIER").exists():
-        return redirect("billing:payment_create")
+    if user.is_superuser or user.groups.filter(name=ROLE_ADMIN).exists():
+        return redirect("home")
+
+    if user.groups.filter(name=ROLE_PRINCIPAL).exists():
+        return redirect("home")
+
+    if user.groups.filter(name=ROLE_ACCOUNTANT).exists():
+        return redirect("home")
+
+    if user.groups.filter(name=ROLE_CASHIER).exists():
+        return redirect("home")
+
+    if user.groups.filter(name=ROLE_STUDENT).exists():
+        return redirect("home")
+
     return redirect("home")

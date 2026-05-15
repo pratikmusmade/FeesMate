@@ -1,16 +1,27 @@
+from decimal import Decimal
+from django.db.models.functions import Coalesce
 from django.contrib import messages
 from home.mixins import (
     ApprovalRequiredMixin,
     BillingAccessMixin,
     BillingManageMixin,
     CashierMixin,
+    StudentOnlyMixin,
 )
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
+from django.views.generic import (
+    ListView,
+    CreateView,
+    UpdateView,
+    DeleteView,
+    DetailView,
+)
+from django.contrib.auth.mixins import LoginRequiredMixin
+from home.mixins import ROLE_STUDENT, user_has_any_role
 
 from .forms import (
     InvoiceForm,
@@ -75,7 +86,9 @@ class InvoiceListView(BillingAccessMixin, ListView):
                 queryset = queryset.filter(status=status)
 
             if academic_year:
-                queryset = queryset.filter(enrollment__course__academic_year__icontains=academic_year)
+                queryset = queryset.filter(
+                    enrollment__course__academic_year__icontains=academic_year
+                )
 
             if semester:
                 queryset = queryset.filter(enrollment__semester__icontains=semester)
@@ -89,6 +102,23 @@ class InvoiceListView(BillingAccessMixin, ListView):
         context["issued_invoices"] = Invoice.objects.filter(status="ISSUED").count()
         context["paid_invoices"] = Invoice.objects.filter(status="PAID").count()
         return context
+
+
+class StudentInvoiceListView(StudentOnlyMixin, ListView):
+    model = Invoice
+    template_name = "billing/student_invoice_list.html"
+    context_object_name = "invoices"
+    paginate_by = 20
+    success_url = reverse_lazy("billing:my-invoices")
+
+    def get_queryset(self):
+        student = getattr(self.request.user, "student_profile", None)
+
+        if not student:
+            return Invoice.objects.none()
+
+        qs = Invoice.objects.filter(students=student).order_by("-id")
+        return qs
 
 
 class InvoiceCreateView(BillingManageMixin, CreateView):
@@ -124,7 +154,9 @@ class InvoiceUpdateView(BillingManageMixin, UpdateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        first_fee_line = self.object.lines.filter(line_type="FEE").order_by("created_at").first()
+        first_fee_line = (
+            self.object.lines.filter(line_type="FEE").order_by("created_at").first()
+        )
         if first_fee_line:
             first_fee_line.description = form.cleaned_data["line_description"]
             first_fee_line.amount = form.cleaned_data["line_amount"]
@@ -158,9 +190,19 @@ class InvoiceDetailView(BillingAccessMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["lines"] = self.object.lines.all().order_by("created_at")
-        context["payments"] = self.object.payments.select_related("collected_by").all().order_by("-paid_at")
-        context["approval_requests"] = self.object.approval_requests.select_related("decided_by").all().order_by("-requested_at")
-        context["applied_discounts"] = self.object.applied_discounts.select_related("discount", "approved_by").all()
+        context["payments"] = (
+            self.object.payments.select_related("collected_by")
+            .all()
+            .order_by("-paid_at")
+        )
+        context["approval_requests"] = (
+            self.object.approval_requests.select_related("decided_by")
+            .all()
+            .order_by("-requested_at")
+        )
+        context["applied_discounts"] = self.object.applied_discounts.select_related(
+            "discount", "approved_by"
+        ).all()
         return context
 
 
@@ -189,7 +231,9 @@ class InvoiceApproveView(ApprovalRequiredMixin, View):
     def post(self, request, *args, **kwargs):
         invoice = self.get_object()
         if not invoice.lines.exists():
-            messages.error(request, "Invoice must have at least one line before approval.")
+            messages.error(
+                request, "Invoice must have at least one line before approval."
+            )
             return redirect("billing:invoice_detail", pk=invoice.pk)
 
         try:
@@ -263,7 +307,9 @@ class PaymentListView(BillingAccessMixin, ListView):
         context["search_form"] = getattr(self, "search_form", PaymentSearchForm())
         context["total_payments"] = Payment.objects.count()
         context["approved_payments"] = Payment.objects.filter(status="APPROVED").count()
-        context["cancelled_payments"] = Payment.objects.filter(status="CANCELLED").count()
+        context["cancelled_payments"] = Payment.objects.filter(
+            status="CANCELLED"
+        ).count()
         return context
 
 
@@ -308,7 +354,10 @@ class PaymentUpdateView(CashierMixin, UpdateView):
         old_payment = Payment.objects.get(pk=self.object.pk)
         response = super().form_valid(form)
 
-        if old_payment.approval_request and old_payment.approval_request_id != self.object.approval_request_id:
+        if (
+            old_payment.approval_request
+            and old_payment.approval_request_id != self.object.approval_request_id
+        ):
             old_payment.approval_request.used_amount -= old_payment.amount_paid
             old_payment.approval_request.save(update_fields=["used_amount"])
 
@@ -372,12 +421,38 @@ class PaymentApproveView(ApprovalRequiredMixin, View):
 
     def post(self, request, *args, **kwargs):
         payment = self.get_object()
+        invoice = payment.invoice
+
         if payment.status == "APPROVED":
             messages.info(request, "Payment is already approved.")
             return redirect("billing:payment_detail", pk=payment.pk)
+
+        # Approve payment
         payment.status = "APPROVED"
         payment.save(update_fields=["status"])
-        BillingService.recalc_invoice(payment.invoice)
+
+        # Recalculate invoice first if your service updates totals/balance
+        BillingService.recalc_invoice(invoice)
+
+        # Sum all approved payments for this invoice
+        total_paid = Payment.objects.filter(
+            invoice=invoice, status="APPROVED"
+        ).aggregate(total=Coalesce(Sum("amount"), Decimal("0.00")))["total"]
+
+        # Decide status based on invoice total
+        invoice_total = (
+            invoice.total_amount
+        )  # change this if your field name is different
+
+        if total_paid >= invoice_total:
+            invoice.status = "PAID"
+        elif total_paid > Decimal("0.00"):
+            invoice.status = "PARTIALLY_PAID"
+        else:
+            invoice.status = "UNPAID"  # or "PENDING", depending on your choices
+
+        invoice.save(update_fields=["status"])
+
         messages.success(request, "Payment approved successfully.")
         return redirect("billing:payment_detail", pk=payment.pk)
 
@@ -460,7 +535,9 @@ class DiscountListView(BillingManageMixin, ListView):
         is_active = self.request.GET.get("is_active", "").strip()
 
         if search_query:
-            queryset = queryset.filter(Q(name__icontains=search_query) | Q(description__icontains=search_query))
+            queryset = queryset.filter(
+                Q(name__icontains=search_query) | Q(description__icontains=search_query)
+            )
         if discount_type:
             queryset = queryset.filter(discount_type=discount_type)
         if is_active in {"true", "false"}:
@@ -514,7 +591,9 @@ class DiscountDetailView(BillingManageMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["applications"] = self.object.applications.select_related("invoice__enrollment__student", "approved_by").all()
+        context["applications"] = self.object.applications.select_related(
+            "invoice__enrollment__student", "approved_by"
+        ).all()
         return context
 
 
@@ -553,10 +632,14 @@ class DiscountApplyView(BillingManageMixin, View):
                     user=request.user,
                 )
                 if invoice_discount.status == "PENDING":
-                    messages.success(request, "Discount request created and is pending approval.")
+                    messages.success(
+                        request, "Discount request created and is pending approval."
+                    )
                 else:
                     messages.success(request, "Discount applied successfully.")
-                return redirect("billing:invoice_detail", pk=form.cleaned_data["invoice"].pk)
+                return redirect(
+                    "billing:invoice_detail", pk=form.cleaned_data["invoice"].pk
+                )
             except ValidationError as exc:
                 form.add_error(None, "; ".join(exc.messages))
         messages.error(request, "Please correct the errors below.")
@@ -571,7 +654,11 @@ class PenaltyListView(BillingManageMixin, ListView):
 
     def get_queryset(self):
         queryset = (
-            InvoiceLine.objects.select_related("invoice__enrollment__student", "invoice__enrollment__course", "created_by")
+            InvoiceLine.objects.select_related(
+                "invoice__enrollment__student",
+                "invoice__enrollment__course",
+                "created_by",
+            )
             .filter(line_type="PENALTY")
             .order_by("-created_at")
         )
@@ -617,7 +704,9 @@ class PenaltyDetailView(BillingManageMixin, DetailView):
     context_object_name = "penalty"
 
     def get_queryset(self):
-        return InvoiceLine.objects.select_related("invoice__enrollment__student", "invoice__enrollment__course", "created_by").filter(line_type="PENALTY")
+        return InvoiceLine.objects.select_related(
+            "invoice__enrollment__student", "invoice__enrollment__course", "created_by"
+        ).filter(line_type="PENALTY")
 
 
 class PenaltyUpdateView(BillingManageMixin, UpdateView):
@@ -716,7 +805,9 @@ class ApprovalRequestCreateView(CashierMixin, View):
                     valid_hours=form.cleaned_data["valid_hours"],
                 )
                 messages.success(request, "Approval request created successfully.")
-                return redirect("billing:approval_request_detail", pk=approval_request.pk)
+                return redirect(
+                    "billing:approval_request_detail", pk=approval_request.pk
+                )
             except ValidationError as exc:
                 form.add_error(None, "; ".join(exc.messages))
 
@@ -729,13 +820,17 @@ class ApprovalRequestApproveView(ApprovalRequiredMixin, View):
 
     def get_object(self):
         return get_object_or_404(
-            PaymentApprovalRequest.objects.select_related("invoice__enrollment__student", "decided_by"),
+            PaymentApprovalRequest.objects.select_related(
+                "invoice__enrollment__student", "decided_by"
+            ),
             pk=self.kwargs["pk"],
         )
 
     def get(self, request, *args, **kwargs):
         approval_request = self.get_object()
-        form = ApprovalDecisionForm(initial={"approved_amount": approval_request.requested_amount})
+        form = ApprovalDecisionForm(
+            initial={"approved_amount": approval_request.requested_amount}
+        )
         return render(
             request,
             self.template_name,
@@ -758,7 +853,9 @@ class ApprovalRequestApproveView(ApprovalRequiredMixin, View):
                     comment=form.cleaned_data.get("comment"),
                 )
                 messages.success(request, "Approval request approved successfully.")
-                return redirect("billing:approval_request_detail", pk=approval_request.pk)
+                return redirect(
+                    "billing:approval_request_detail", pk=approval_request.pk
+                )
             except ValidationError as exc:
                 form.add_error(None, "; ".join(exc.messages))
 
@@ -775,7 +872,9 @@ class ApprovalRequestRejectView(ApprovalRequiredMixin, View):
 
     def get_object(self):
         return get_object_or_404(
-            PaymentApprovalRequest.objects.select_related("invoice__enrollment__student", "decided_by"),
+            PaymentApprovalRequest.objects.select_related(
+                "invoice__enrollment__student", "decided_by"
+            ),
             pk=self.kwargs["pk"],
         )
 
@@ -803,7 +902,9 @@ class ApprovalRequestRejectView(ApprovalRequiredMixin, View):
                     comment=form.cleaned_data.get("comment"),
                 )
                 messages.success(request, "Approval request rejected successfully.")
-                return redirect("billing:approval_request_detail", pk=approval_request.pk)
+                return redirect(
+                    "billing:approval_request_detail", pk=approval_request.pk
+                )
             except ValidationError as exc:
                 form.add_error(None, "; ".join(exc.messages))
 
@@ -817,7 +918,9 @@ class ApprovalRequestRejectView(ApprovalRequiredMixin, View):
 
 class ApprovalRequestCancelView(CashierMixin, View):
     def post(self, request, *args, **kwargs):
-        approval_request = get_object_or_404(PaymentApprovalRequest, pk=self.kwargs["pk"])
+        approval_request = get_object_or_404(
+            PaymentApprovalRequest, pk=self.kwargs["pk"]
+        )
         if approval_request.status != "PENDING":
             messages.error(request, "Only pending approval requests can be cancelled.")
             return redirect("billing:approval_request_detail", pk=approval_request.pk)

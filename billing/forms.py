@@ -36,6 +36,7 @@ class InvoiceForm(forms.ModelForm):
         model = Invoice
         fields = [
             "invoice_no",
+            "students",
             "enrollment",
             "invoice_date",
             "due_date",

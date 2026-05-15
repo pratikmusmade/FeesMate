@@ -3,170 +3,684 @@
 {% block title %}Dashboard - FeeMate{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="dashboard-wrapper py-4 py-lg-5">
+  <div class="container">
     {% if user.is_authenticated %}
-        <div class="row">
-            <div class="col-12">
-                <h2>Welcome back, {{ user.get_full_name|default:user.username }}!</h2>
-                <p class="text-muted">FeeMate School Fee Management System</p>
-            </div>
-        </div>
-        
-        <!-- User Role Badge -->
-        <div class="row mb-4">
-            <div class="col-12">
+      <section class="dashboard-hero mb-5">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <span class="hero-badge">FeeMate Dashboard</span>
+            <h1 class="hero-title mt-3 mb-2">
+              Welcome back, {{ user.get_full_name|default:user.username }}!
+            </h1>
+            <p class="hero-text mb-0">
+              Access the modules and actions available for your role.
+            </p>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="hero-side-card">
+              <div class="small text-muted text-uppercase fw-semibold mb-2">
+                Access Overview
+              </div>
+              <div class="d-flex flex-wrap gap-2">
                 {% for group in user_groups %}
-                    <span class="badge bg-primary me-2">{{ group.name }}</span>
+                  <span class="role-chip">{{ group.name }}</span>
                 {% empty %}
-                    <span class="badge bg-secondary">No Role Assigned</span>
+                  <span class="role-chip role-chip-muted">No Role Assigned</span>
                 {% endfor %}
+              </div>
             </div>
+          </div>
         </div>
-        
-        <!-- Dashboard Cards -->
-        <div class="row">
-            <!-- Students Card -->
-            <div class="col-md-6 col-lg-3 mb-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center">
-                        <i class="bi bi-people display-4 text-primary"></i>
-                        <h5 class="card-title mt-3">Students</h5>
-                        <p class="card-text">Manage student profiles and information</p>
-                        <a href="{% url 'students:student_list' %}" class="btn btn-primary">
-                            <i class="bi bi-arrow-right"></i> View Students
-                        </a>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Academics Card -->
-            <div class="col-md-6 col-lg-3 mb-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center">
-                        <i class="bi bi-book display-4 text-success"></i>
-                        <h5 class="card-title mt-3">Academics</h5>
-                        <p class="card-text">Courses, programs and enrollments</p>
-                        <a href="{% url 'academics:course_list' %}" class="btn btn-success">
-                            <i class="bi bi-arrow-right"></i> View Academics
-                        </a>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Billing Card -->
-            <div class="col-md-6 col-lg-3 mb-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center">
-                        <i class="bi bi-receipt display-4 text-warning"></i>
-                        <h5 class="card-title mt-3">Billing</h5>
-                        <p class="card-text">Invoices, payments and fees</p>
-                        <a href="{% url 'billing:list' %}" class="btn btn-warning">
-                            <i class="bi bi-arrow-right"></i> View Billing
-                        </a>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Reports Card -->
-            <div class="col-md-6 col-lg-3 mb-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center">
-                        <i class="bi bi-graph-up display-4 text-info"></i>
-                        <h5 class="card-title mt-3">Reports</h5>
-                        <p class="card-text">Financial summaries and analytics</p>
-                        <a href="{% url 'reports:dashboard' %}" class="btn btn-info">
-                            <i class="bi bi-arrow-right"></i> View Reports
-                        </a>
-                    </div>
-                </div>
-            </div>
+      </section>
+
+      <section class="mb-5">
+        <div class="section-header mb-3">
+          <h3 class="section-title mb-1">Main Modules</h3>
+          <p class="section-subtitle mb-0">
+            Quick access to the sections available for your role.
+          </p>
         </div>
-        
-        <!-- Role-Specific Quick Actions -->
-        {% if is_cashier %}
-        <div class="row mt-4">
-            <div class="col-12">
-                <h4>Cashier Quick Actions</h4>
-                <div class="card">
-                    <div class="card-body">
-                        <a href="{% url 'billing:payment_create' %}" class="btn btn-success me-2">
-                            <i class="bi bi-plus-circle"></i> Record Payment
-                        </a>
-                        <a href="{% url 'billing:invoice_list' %}" class="btn btn-outline-primary">
-                            <i class="bi bi-search"></i> Search Invoices
-                        </a>
+
+        <div class="row g-4">
+          {% if can_access_students %}
+            <div class="col-md-6 col-xl-4">
+              <a href="{% url 'students:student_list' %}" class="module-link">
+                <div class="card module-card h-100 border-0">
+                  <div class="card-body">
+                    <div class="module-icon icon-primary">
+                      <i class="bi bi-person-badge"></i>
                     </div>
-                </div>
-            </div>
-        </div>
-        {% endif %}
-        
-        {% if is_accountant %}
-        <div class="row mt-4">
-            <div class="col-12">
-                <h4>Accountant Quick Actions</h4>
-                <div class="card">
-                    <div class="card-body">
-                        <a href="{% url 'billing:invoice_create' %}" class="btn btn-primary me-2">
-                            <i class="bi bi-plus-circle"></i> Create Invoice
-                        </a>
-                        <a href="{% url 'billing:penalty_create' %}" class="btn btn-warning me-2">
-                            <i class="bi bi-exclamation-triangle"></i> Add Penalty
-                        </a>
-                        <a href="{% url 'reports:collections' %}" class="btn btn-outline-info">
-                            <i class="bi bi-graph-up"></i> Collection Report
-                        </a>
+                    <h5 class="module-title">Students</h5>
+                    <p class="module-text">
+                      View and manage student profiles and records.
+                    </p>
+                    <div class="module-action text-primary">
+                      Open Module <i class="bi bi-arrow-right"></i>
                     </div>
+                  </div>
                 </div>
+              </a>
             </div>
-        </div>
-        {% endif %}
-        
-        {% if is_principal %}
-        <div class="row mt-4">
-            <div class="col-12">
-                <h4>Principal Quick Actions</h4>
-                <div class="card">
-                    <div class="card-body">
-                        <a href="#" class="btn btn-danger me-2">
-                            <i class="bi bi-check-circle"></i> Pending Approvals
-                        </a>
-                        <a href="{% url 'reports:financial_summary' %}" class="btn btn-outline-success">
-                            <i class="bi bi-currency-dollar"></i> Financial Summary
-                        </a>
+          {% endif %}
+
+          {% if can_access_academics %}
+            <div class="col-md-6 col-xl-4">
+              <a href="{% url 'academics:course_list' %}" class="module-link">
+                <div class="card module-card h-100 border-0">
+                  <div class="card-body">
+                    <div class="module-icon icon-success">
+                      <i class="bi bi-book"></i>
                     </div>
+                    <h5 class="module-title">Academics</h5>
+                    <p class="module-text">
+                      Access academic structures, courses, and enrollments.
+                    </p>
+                    <div class="module-action text-success">
+                      Open Module <i class="bi bi-arrow-right"></i>
+                    </div>
+                  </div>
                 </div>
+              </a>
             </div>
+          {% endif %}
+
+          {% if can_access_billing %}
+            <div class="col-md-6 col-xl-4">
+              <a href="{% url 'billing:list' %}" class="module-link">
+                <div class="card module-card h-100 border-0">
+                  <div class="card-body">
+                    <div class="module-icon icon-warning">
+                      <i class="bi bi-receipt"></i>
+                    </div>
+                    <h5 class="module-title">Billing</h5>
+                    <p class="module-text">
+                      Access invoices, payments, penalties, and fee transactions.
+                    </p>
+                    <div class="module-action text-warning-emphasis">
+                      Open Module <i class="bi bi-arrow-right"></i>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+
+          {% if can_access_reports %}
+            <div class="col-md-6 col-xl-4">
+              <a href="{% url 'reports:dashboard' %}" class="module-link">
+                <div class="card module-card h-100 border-0">
+                  <div class="card-body">
+                    <div class="module-icon icon-info">
+                      <i class="bi bi-graph-up"></i>
+                    </div>
+                    <h5 class="module-title">Reports</h5>
+                    <p class="module-text">
+                      View summaries, collection insights, and dashboards.
+                    </p>
+                    <div class="module-action text-info">
+                      Open Module <i class="bi bi-arrow-right"></i>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+
+          {% if can_access_users %}
+            <div class="col-md-6 col-xl-4">
+              <a href="{% url 'accounts:user_list' %}" class="module-link">
+                <div class="card module-card h-100 border-0">
+                  <div class="card-body">
+                    <div class="module-icon icon-secondary">
+                      <i class="bi bi-people"></i>
+                    </div>
+                    <h5 class="module-title">Users</h5>
+                    <p class="module-text">
+                      Manage user accounts, permissions, and role assignments.
+                    </p>
+                    <div class="module-action text-secondary">
+                      Open Module <i class="bi bi-arrow-right"></i>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+
+          {% if is_student %}
+            <div class="col-md-6 col-xl-4">
+              <a href="{% url 'accounts:profile' %}" class="module-link">
+                <div class="card module-card h-100 border-0">
+                  <div class="card-body">
+                    <div class="module-icon icon-primary">
+                      <i class="bi bi-mortarboard"></i>
+                    </div>
+                    <h5 class="module-title">My Profile</h5>
+                    <p class="module-text">
+                      View your profile and student-related information.
+                    </p>
+                    <div class="module-action text-primary">
+                      View Details <i class="bi bi-arrow-right"></i>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
+          {% if is_student %}
+            <div class="col-md-6 col-xl-4">
+              <a href="{% url 'billing:student_invoice_list' %}" class="module-link">
+                <div class="card module-card h-100 border-0">
+                  <div class="card-body">
+                    <div class="module-icon icon-primary">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+                    <h5 class="module-title">My Invoices</h5>
+                    <p class="module-text">
+                      View your Invoices and Details
+                    </p>
+                    <div class="module-action text-primary">
+                      View Details <i class="bi bi-arrow-right"></i>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endif %}
         </div>
-        {% endif %}
-        
+      </section>
+
+      {% if is_admin or is_principal or is_accountant or is_cashier or is_student %}
+        <section>
+          <div class="section-header mb-3">
+            <h3 class="section-title mb-1">Quick Actions</h3>
+            <p class="section-subtitle mb-0">
+              Shortcuts based on your role and permissions.
+            </p>
+          </div>
+
+          <div class="row g-4">
+            {% if is_admin %}
+              <div class="col-lg-4">
+                <div class="card quick-card h-100 border-0">
+                  <div class="card-body">
+                    <div class="quick-card-header">
+                      <div class="quick-icon quick-danger">
+                        <i class="bi bi-shield-lock"></i>
+                      </div>
+                      <div>
+                        <h5 class="quick-title mb-1">Admin Actions</h5>
+                        <p class="quick-text mb-0">
+                          Full system administration and configuration access.
+                        </p>
+                      </div>
+                    </div>
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                      <a href="{% url 'accounts:user_list' %}" class="btn btn-primary btn-action">
+                        <i class="bi bi-people"></i> Manage Users
+                      </a>
+                      <a href="{% url 'students:student_list' %}" class="btn btn-outline-primary btn-action">
+                        <i class="bi bi-person-badge"></i> Manage Students
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if is_cashier %}
+              <div class="col-lg-4">
+                <div class="card quick-card h-100 border-0">
+                  <div class="card-body">
+                    <div class="quick-card-header">
+                      <div class="quick-icon quick-success">
+                        <i class="bi bi-cash-coin"></i>
+                      </div>
+                      <div>
+                        <h5 class="quick-title mb-1">Cashier Actions</h5>
+                        <p class="quick-text mb-0">
+                          Payment collection and invoice lookup tools.
+                        </p>
+                      </div>
+                    </div>
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                      <a href="{% url 'billing:payment_create' %}" class="btn btn-success btn-action">
+                        <i class="bi bi-plus-circle"></i> Record Payment
+                      </a>
+                      <a href="{% url 'billing:invoice_list' %}" class="btn btn-outline-primary btn-action">
+                        <i class="bi bi-search"></i> Search Invoices
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if is_accountant %}
+              <div class="col-lg-4">
+                <div class="card quick-card h-100 border-0">
+                  <div class="card-body">
+                    <div class="quick-card-header">
+                      <div class="quick-icon quick-warning">
+                        <i class="bi bi-journal-check"></i>
+                      </div>
+                      <div>
+                        <h5 class="quick-title mb-1">Accountant Actions</h5>
+                        <p class="quick-text mb-0">
+                          Billing operations, penalties, and collection reports.
+                        </p>
+                      </div>
+                    </div>
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                      <a href="{% url 'billing:invoice_create' %}" class="btn btn-primary btn-action">
+                        <i class="bi bi-plus-circle"></i> Create Invoice
+                      </a>
+                      <a href="{% url 'billing:penalty_create' %}" class="btn btn-warning btn-action">
+                        <i class="bi bi-exclamation-triangle"></i> Add Penalty
+                      </a>
+                      <a href="{% url 'reports:collections' %}" class="btn btn-outline-info btn-action">
+                        <i class="bi bi-graph-up"></i> Collection Report
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if is_principal %}
+              <div class="col-lg-4">
+                <div class="card quick-card h-100 border-0">
+                  <div class="card-body">
+                    <div class="quick-card-header">
+                      <div class="quick-icon quick-danger">
+                        <i class="bi bi-person-workspace"></i>
+                      </div>
+                      <div>
+                        <h5 class="quick-title mb-1">Principal Actions</h5>
+                        <p class="quick-text mb-0">
+                          Approval and management tools for oversight.
+                        </p>
+                      </div>
+                    </div>
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                      <a href="{% url 'billing:approval_request_list' %}" class="btn btn-danger btn-action">
+                        <i class="bi bi-check-circle"></i> Pending Approvals
+                      </a>
+                      <a href="{% url 'reports:financial_summary' %}" class="btn btn-outline-success btn-action">
+                        <i class="bi bi-currency-dollar"></i> Financial Summary
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if is_student %}
+              <div class="col-lg-4">
+                <div class="card quick-card h-100 border-0">
+                  <div class="card-body">
+                    <div class="quick-card-header">
+                      <div class="quick-icon quick-success">
+                        <i class="bi bi-person-circle"></i>
+                      </div>
+                      <div>
+                        <h5 class="quick-title mb-1">Student Actions</h5>
+                        <p class="quick-text mb-0">
+                          View your profile and personal information.
+                        </p>
+                      </div>
+                    </div>
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                      <a href="{% url 'accounts:profile' %}" class="btn btn-primary btn-action">
+                        <i class="bi bi-person-lines-fill"></i> My Profile
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+
     {% else %}
-        <!-- Not authenticated view -->
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="text-center">
-                    <h1 class="display-4">Welcome to FeeMate</h1>
-                    <p class="lead">School Fee Management System</p>
-                    <p class="text-muted">Please log in to access the system.</p>
-                    <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg">
-                        <i class="bi bi-box-arrow-in-right"></i> Login
-                    </a>
-                </div>
+      <div class="row justify-content-center align-items-center min-vh-75">
+        <div class="col-lg-7">
+          <div class="card auth-card border-0 text-center">
+            <div class="card-body py-5 px-4 px-md-5">
+              <div class="auth-icon mb-4">
+                <i class="bi bi-mortarboard"></i>
+              </div>
+              <h1 class="display-6 fw-bold mb-3">Welcome to FeeMate</h1>
+              <p class="lead mb-2">School Fee Management System</p>
+              <p class="text-muted mb-4">
+                Please log in to access the dashboard and manage operations.
+              </p>
+              <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg px-4 rounded-pill">
+                <i class="bi bi-box-arrow-in-right"></i> Login
+              </a>
             </div>
+          </div>
         </div>
+      </div>
     {% endif %}
+  </div>
 </div>
 {% endblock %}
 
 {% block extra_css %}
 <style>
-    .card:hover {
-        transform: translateY(-2px);
-        transition: transform 0.2s ease-in-out;
+  .dashboard-wrapper {
+    min-height: calc(100vh - 56px);
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(13, 110, 253, 0.06),
+        transparent 22%
+      ),
+      linear-gradient(180deg, #f8fafc 0%, #f3f6fb 100%);
+  }
+
+  .dashboard-hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 1.5rem;
+    padding: 2rem;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(13, 110, 253, 0.1);
+    color: #0d6efd;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .hero-title {
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #0f172a;
+  }
+
+  .hero-text {
+    font-size: 1rem;
+    color: #64748b;
+    max-width: 720px;
+    line-height: 1.7;
+  }
+
+  .hero-side-card {
+    height: 100%;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 1.1rem;
+    padding: 1.25rem;
+    backdrop-filter: blur(6px);
+  }
+
+  .role-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    background: #e8f1ff;
+    color: #0d6efd;
+    border: 1px solid rgba(13, 110, 253, 0.12);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .role-chip-muted {
+    background: #f1f5f9;
+    color: #64748b;
+    border-color: rgba(100, 116, 139, 0.15);
+  }
+
+  .section-title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .section-subtitle {
+    color: #64748b;
+    font-size: 0.98rem;
+  }
+
+  .module-link {
+    display: block;
+    height: 100%;
+    text-decoration: none;
+  }
+
+  .module-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: #ffffff;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+    transition:
+      transform 0.28s ease,
+      box-shadow 0.28s ease;
+  }
+
+  .module-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(13, 110, 253, 0.04),
+      transparent 52%
+    );
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+
+  .module-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 18px 34px rgba(15, 23, 42, 0.1);
+  }
+
+  .module-card:hover::before {
+    opacity: 1;
+  }
+
+  .module-card .card-body {
+    position: relative;
+    z-index: 1;
+    padding: 1.5rem;
+  }
+
+  .module-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+    margin-bottom: 1.15rem;
+    transition: transform 0.25s ease;
+  }
+
+  .module-card:hover .module-icon {
+    transform: scale(1.04);
+  }
+
+  .icon-primary {
+    background: rgba(13, 110, 253, 0.12);
+    color: #0d6efd;
+  }
+
+  .icon-success {
+    background: rgba(25, 135, 84, 0.12);
+    color: #198754;
+  }
+
+  .icon-warning {
+    background: rgba(255, 193, 7, 0.18);
+    color: #9a6700;
+  }
+
+  .icon-info {
+    background: rgba(13, 202, 240, 0.15);
+    color: #0aa2c0;
+  }
+
+  .icon-secondary {
+    background: rgba(108, 117, 125, 0.12);
+    color: #6c757d;
+  }
+
+  .module-title {
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.75rem;
+  }
+
+  .module-text {
+    color: #64748b;
+    line-height: 1.65;
+    min-height: 76px;
+    margin-bottom: 1.25rem;
+  }
+
+  .module-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+  }
+
+  .module-action i {
+    transition: transform 0.25s ease;
+  }
+
+  .module-card:hover .module-action i {
+    transform: translateX(4px);
+  }
+
+  .quick-card {
+    border-radius: 1.25rem;
+    background: #ffffff;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+  }
+
+  .quick-card .card-body {
+    padding: 1.5rem;
+  }
+
+  .quick-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .quick-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .quick-text {
+    color: #64748b;
+    line-height: 1.6;
+  }
+
+  .quick-icon {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    border-radius: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+  }
+
+  .quick-success {
+    background: rgba(25, 135, 84, 0.12);
+    color: #198754;
+  }
+
+  .quick-warning {
+    background: rgba(255, 193, 7, 0.18);
+    color: #9a6700;
+  }
+
+  .quick-danger {
+    background: rgba(220, 53, 69, 0.12);
+    color: #dc3545;
+  }
+
+  .btn-action {
+    border-radius: 0.8rem;
+    font-weight: 600;
+    padding: 0.68rem 1rem;
+  }
+
+  .auth-card {
+    border-radius: 1.75rem;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+  }
+
+  .auth-icon {
+    width: 88px;
+    height: 88px;
+    margin: 0 auto;
+    border-radius: 1.25rem;
+    background: rgba(13, 110, 253, 0.1);
+    color: #0d6efd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+  }
+
+  .min-vh-75 {
+    min-height: 75vh;
+  }
+
+  @media (max-width: 991.98px) {
+    .dashboard-hero {
+      padding: 1.5rem;
     }
-    
-    .display-4 {
-        font-size: 3rem;
+
+    .hero-title {
+      font-size: 1.85rem;
     }
+  }
+
+  @media (max-width: 767.98px) {
+    .hero-title {
+      font-size: 1.55rem;
+    }
+
+    .module-text {
+      min-height: auto;
+    }
+
+    .module-icon {
+      width: 62px;
+      height: 62px;
+      font-size: 1.7rem;
+    }
+
+    .quick-card-header {
+      flex-direction: row;
+    }
+  }
 </style>
 {% endblock %}

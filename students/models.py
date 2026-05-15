@@ -1,6 +1,7 @@
 import uuid
 from django.db import models
 from django.urls import reverse
+from django.conf import settings
 
 
 class Student(models.Model):
@@ -12,6 +13,13 @@ class Student(models.Model):
     grade = models.CharField(max_length=50, blank=True, help_text="Grade or class")
     semester = models.CharField(max_length=50, blank=True, help_text="Current semester")
     section = models.CharField(max_length=20, blank=True, null=True, help_text="Class section")
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="student_profile",
+    )
     
     # Contact Information
     email = models.EmailField(blank=True, null=True)

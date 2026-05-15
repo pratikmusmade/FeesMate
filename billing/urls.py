@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from .views import StudentInvoiceListView
 
 app_name = "billing"
 
@@ -14,6 +15,7 @@ urlpatterns = [
     path("invoices/<uuid:pk>/approve/", views.InvoiceApproveView.as_view(), name="invoice_approve"),
     path("invoices/<uuid:pk>/pdf/", views.InvoicePDFView.as_view(), name="invoice_pdf"),
     path("invoices/<uuid:invoice_pk>/apply-discount/", views.DiscountApplyView.as_view(), name="invoice_apply_discount"),
+    path("my-invoices/", StudentInvoiceListView.as_view(), name="student_invoice_list"),
 
     path("payments/", views.PaymentListView.as_view(), name="payment_list"),
     path("payments/create/", views.PaymentCreateView.as_view(), name="payment_create"),

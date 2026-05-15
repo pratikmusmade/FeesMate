@@ -6,8 +6,13 @@ from django.views.generic import ListView, CreateView, UpdateView, DetailView, D
 
 from .forms import StudentForm, StudentSearchForm
 from .models import Student
+from django.http import HttpResponseRedirect
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.db import transaction
 
 
+User = get_user_model()
 class StudentListView(StudentViewMixin, ListView):
     model = Student
     template_name = "students/student_list.html"
@@ -50,11 +55,45 @@ class StudentCreateView(StudentManageMixin, CreateView):
     template_name = "students/student_form.html"
     success_url = reverse_lazy("students:student_list")
 
+    def _split_name(self, full_name):
+        parts = full_name.strip().split()
+        if not parts:
+            return "", ""
+        first_name = parts[0]
+        last_name = " ".join(parts[1:]) if len(parts) > 1 else ""
+        return first_name, last_name
+
+    @transaction.atomic
     def form_valid(self, form):
-        messages.success(self.request, "Student created successfully.")
-        return super().form_valid(form)
+        self.object = form.save(commit=False)
+        self.object.save()
+
+        email = form.cleaned_data["email"].strip().lower()
+        password = form.cleaned_data["password"]
+        full_name = form.cleaned_data["full_name"]
+        first_name, last_name = self._split_name(full_name)
+
+        user = User.objects.create_user(
+            username=email,
+            email=email,
+            password=password,
+            first_name=first_name,
+            last_name=last_name,
+        )
+
+        student_group, _ = Group.objects.get_or_create(name="STUDENT")
+        user.groups.add(student_group)
+
+        # If Student has user field:
+        self.object.user = user
+        self.object.save(update_fields=["user"])
+
+        messages.success(self.request, "Student and login account created successfully.")
+        return HttpResponseRedirect(self.get_success_url())
 
     def form_invalid(self, form):
+        print("FORM ERRORS:", form.errors)
+        print("NON FIELD ERRORS:", form.non_field_errors())
         messages.error(self.request, "Please correct the errors below.")
         return self.render_to_response(self.get_context_data(form=form))
 

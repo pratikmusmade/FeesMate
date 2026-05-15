@@ -104,7 +104,7 @@ class Enrollment(models.Model):
             models.Index(fields=['status']),
             models.Index(fields=['enrolled_on']),
         ]
-        unique_together = ['student', 'course']  # Student can only enroll once per course
+        unique_together = ['student', 'course', 'semester']  # Student can only enroll once per course ans semester
     
     def __str__(self):
         return f"{self.student.roll_no} -> {self.course.course_code}"

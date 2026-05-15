@@ -160,6 +160,8 @@ class ReportsAccessMixin(GroupRequiredMixin):
 class UserAdministrationMixin(GroupRequiredMixin):
     required_groups = USER_ADMIN_ROLES
 
+class StudentOnlyMixin(GroupRequiredMixin):
+    required_groups = [ROLE_STUDENT]
 
 def group_required(groups=None, require_all=False):
     """Decorator for function-based views to require group membership."""
@@ -195,3 +197,67 @@ admin_required = lambda f: group_required(USER_ADMIN_ROLES)(f)
 principal_or_admin_required = lambda f: group_required(APPROVAL_ROLES)(f)
 accountant_required = lambda f: group_required(BILLING_MANAGE_ROLES)(f)
 cashier_required = lambda f: group_required(BILLING_ACCESS_ROLES)(f)
+
+def can_access_students(user):
+    return user_has_any_role(user, *STUDENT_VIEW_ROLES)
+
+
+def can_manage_students(user):
+    return user_has_any_role(user, *STUDENT_MANAGE_ROLES)
+
+
+def can_access_academics(user):
+    return user_has_any_role(user, *ACADEMIC_VIEW_ROLES)
+
+
+def can_manage_academics(user):
+    return user_has_any_role(user, *ACADEMIC_MANAGE_ROLES)
+
+
+def can_access_billing(user):
+    return user_has_any_role(user, *BILLING_ACCESS_ROLES)
+
+
+def can_manage_billing(user):
+    return user_has_any_role(user, *BILLING_MANAGE_ROLES)
+
+
+def can_access_reports(user):
+    return user_has_any_role(user, *REPORT_ACCESS_ROLES)
+
+
+def can_access_notifications(user):
+    return user_has_any_role(user, *NOTIFICATION_ACCESS_ROLES)
+
+
+def can_manage_notification_templates(user):
+    return user_has_any_role(user, *NOTIFICATION_TEMPLATE_ROLES)
+
+
+def can_access_user_admin(user):
+    return user_has_any_role(user, *USER_ADMIN_ROLES)
+
+
+def can_access_approvals(user):
+    return user_has_any_role(user, *APPROVAL_ROLES)
+
+
+def is_student_user(user):
+    return user_has_any_role(user, ROLE_STUDENT)
+
+
+def is_admin_user(user):
+    return user_has_any_role(user, ROLE_ADMIN)
+
+
+def is_principal_user(user):
+    return user_has_any_role(user, ROLE_PRINCIPAL)
+
+
+def is_accountant_user(user):
+    return user_has_any_role(user, ROLE_ACCOUNTANT)
+
+
+def is_cashier_user(user):
+    return user_has_any_role(user, ROLE_CASHIER)
+
